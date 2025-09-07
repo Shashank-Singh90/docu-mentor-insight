@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   HiOutlineDocumentText,
   HiOutlineStar,
   HiOutlineClock,
   HiOutlineCloudArrowUp,
   HiOutlineFunnel,
   HiOutlineChevronDown,
-  HiOutlineChevronRight
+  HiOutlineChevronRight,
+  HiOutlineChip,
 } from 'react-icons/hi2';
+import { documenterAPI, StatsResponse } from '@/services/api';
 import {
   Sidebar,
   SidebarContent,
@@ -63,6 +65,20 @@ export function DocuMentorSidebar({
     history: true,
     starred: false,
   });
+  const [stats, setStats] = useState<StatsResponse | null>(null);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const data = await documenterAPI.getStats();
+        setStats(data);
+      } catch (error) {
+        console.error("Failed to fetch stats:", error);
+      }
+    };
+
+    fetchStats();
+  }, []);
 
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections(prev => ({
@@ -237,7 +253,13 @@ export function DocuMentorSidebar({
             </SidebarGroup>
 
             {/* Upload Document Button */}
-            <div className="mt-auto p-4">
+            <div className="mt-auto p-4 space-y-4">
+              {stats && stats.llm_model && (
+                <div className="flex items-center justify-center text-xs text-muted-foreground">
+                  <HiOutlineChip className="mr-2 h-4 w-4" />
+                  <span>Model: {stats.llm_model}</span>
+                </div>
+              )}
               <Button className="w-full" variant="outline">
                 <HiOutlineCloudArrowUp className="mr-2 h-4 w-4" />
                 Upload Document
